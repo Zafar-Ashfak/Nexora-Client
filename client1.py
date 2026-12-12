@@ -1,8 +1,8 @@
 from langchain_core.messages import HumanMessage, ToolMessage
 from langchain_mcp_adapters.client import MultiServerMCPClient
-from langchain_ollama import ChatOllama
 import asyncio
 
+from langchain_ollama import ChatOllama
 from rich import print
 
 SERVERS = {
@@ -29,6 +29,7 @@ def get_llm():
 
 
 async def main():
+
     client = MultiServerMCPClient(SERVERS)
     mcp_tools = await client.get_tools()
 
@@ -40,8 +41,7 @@ async def main():
 
     llm_with_tools = llm.bind_tools(mcp_tools)
 
-    print("Ask me anything?")
-    prompt = input("You : ")
+    prompt = "What is the product of 10 and 20?"
 
     response = await llm_with_tools.ainvoke(prompt)
 
@@ -61,16 +61,13 @@ async def main():
 
         tool_result = await named_tools[selected_tool].ainvoke(selected_tool_args)
 
-        # print(f"[green]Tool:[/green] {selected_tool}")
-        # print(f"[yellow]Result:[/yellow] {tool_result}")
-
         tool_message = ToolMessage(content=str(tool_result), tool_call_id=selected_tool_id)
 
         messages.append(tool_message)
 
-    final_response = await llm.ainvoke(messages)
+        final_response = await llm.ainvoke(messages)
 
-    print(f"[bold green]LLM Reply:[/bold green] {final_response.content}")
+    print(f"LLM Reply: {final_response.content}")
 
 
 if __name__ == '__main__':
